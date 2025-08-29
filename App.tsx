@@ -5,41 +5,38 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import {
   SafeAreaProvider,
-  useSafeAreaInsets,
+  SafeAreaView,
 } from 'react-native-safe-area-context';
+import RootStack from './navigation/RootStack';
+import { ThemeProvider, useAppTheme } from './theme/theme';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
 function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
+  const { navTheme, mode,toggleTheme } = useAppTheme();
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: navTheme.colors.background }}>
+      <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={navTheme.colors.background} />
+      <Pressable onPress={() => {toggleTheme()}} style={{position:"absolute",top:40,right:20,zIndex:1000,padding:16,borderRadius:100,backgroundColor:navTheme.colors.card}}>
+        {mode === 'dark' ? <Text style={{fontSize:24}}>☀️</Text> : <Text style={{fontSize:24}}>🌙</Text>}
+      </Pressable>
+      <NavigationContainer theme={navTheme}>
+        <RootStack />
+      </NavigationContainer>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
